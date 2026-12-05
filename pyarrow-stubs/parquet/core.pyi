@@ -2,11 +2,13 @@ import sys
 
 from pathlib import Path
 
+from _typeshed import StrPath
+
 if sys.version_info >= (3, 11):
     from typing import Self
 else:
     from typing_extensions import Self
-from typing import IO, Callable, Iterator, Literal, Sequence
+from typing import IO, Callable, Iterator, Literal, Sequence, TypeVar
 
 if sys.version_info >= (3, 10):
     from typing import TypeAlias
@@ -88,6 +90,7 @@ def filters_to_expression(filters: list[FilterTuple | list[FilterTuple]]) -> Exp
 def _filters_to_expression(filters: list[FilterTuple | list[FilterTuple]]) -> Expression: ...
 
 _Compression: TypeAlias = Literal["gzip", "brotli", "lz4", "zstd", "snappy", "none"]
+_StrPathT = TypeVar("_StrPathT", bound=StrPath)
 
 class ParquetFile:
     """
@@ -186,7 +189,7 @@ class ParquetFile:
 
     def __init__(
         self,
-        source: str | Path | NativeFile | IO,
+        source: StrPath | NativeFile | IO,
         *,
         metadata: FileMetaData | None = None,
         common_metadata: FileMetaData | None = None,
@@ -750,7 +753,7 @@ class ParquetWriter:
 
     def __init__(
         self,
-        where: str | Path | IO | NativeFile,
+        where: StrPath | IO | NativeFile,
         schema: Schema,
         filesystem: SupportedFileSystem | None = None,
         flavor: str | None = None,
@@ -987,6 +990,7 @@ class ParquetDataset:
         self,
         path_or_paths: SingleOrList[str]
         | SingleOrList[Path]
+        | SingleOrList[_StrPathT]
         | SingleOrList[NativeFile]
         | SingleOrList[IO],
         filesystem: SupportedFileSystem | None = None,
@@ -1187,7 +1191,11 @@ class ParquetDataset:
         """
 
 def read_table(
-    source: SingleOrList[str] | SingleOrList[Path] | SingleOrList[NativeFile] | SingleOrList[IO],
+    source: SingleOrList[str]
+    | SingleOrList[Path]
+    | SingleOrList[_StrPathT]
+    | SingleOrList[NativeFile]
+    | SingleOrList[IO],
     *,
     columns: list | None = None,
     use_threads: bool = True,
@@ -1414,9 +1422,7 @@ def read_table(
     5       4          Horse  2022
     """
 
-def read_pandas(
-    source: str | Path | NativeFile | IO, columns: list | None = None, **kwargs
-) -> Table:
+def read_pandas(source: StrPath | NativeFile | IO, columns: list | None = None, **kwargs) -> Table:
     """
 
     Read a Table from Parquet format, also reading DataFrame
@@ -1550,7 +1556,7 @@ def read_pandas(
 
 def write_table(
     table: Table,
-    where: str | Path | NativeFile | IO,
+    where: StrPath | NativeFile | IO,
     row_group_size: int | None = None,
     version: Literal["1.0", "2.4", "2.6"] = "2.6",
     use_dictionary: bool = True,
@@ -1794,7 +1800,7 @@ def write_table(
 
 def write_to_dataset(
     table: Table,
-    root_path: str | Path,
+    root_path: StrPath,
     partition_cols: list[str] | None = None,
     filesystem: SupportedFileSystem | None = None,
     schema: Schema | None = None,
@@ -1927,7 +1933,7 @@ def write_to_dataset(
 
 def write_metadata(
     schema: Schema,
-    where: str | NativeFile,
+    where: StrPath | NativeFile,
     metadata_collector: list[FileMetaData] | None = None,
     filesystem: SupportedFileSystem | None = None,
     **kwargs,
@@ -1980,7 +1986,7 @@ def write_metadata(
     """
 
 def read_metadata(
-    where: str | Path | IO | NativeFile,
+    where: StrPath | IO | NativeFile,
     memory_map: bool = False,
     decryption_properties: FileDecryptionProperties | None = None,
     filesystem: SupportedFileSystem | None = None,
@@ -2023,7 +2029,7 @@ def read_metadata(
     """
 
 def read_schema(
-    where: str | Path | IO | NativeFile,
+    where: StrPath | IO | NativeFile,
     memory_map: bool = False,
     decryption_properties: FileDecryptionProperties | None = None,
     filesystem: SupportedFileSystem | None = None,

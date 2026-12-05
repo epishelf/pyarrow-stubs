@@ -1133,7 +1133,7 @@ class ChunkedArray(_PandasConvertible[pd.Series], Generic[_Scalar_co]):
         >>> n_legs.num_chunks
         2
         """
-    def chunk(self, i: int) -> ChunkedArray[_Scalar_co]:
+    def chunk(self, i: int) -> Array[_Scalar_co]:
         """
         Select a chunk by its index.
 

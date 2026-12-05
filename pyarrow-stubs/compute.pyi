@@ -5269,57 +5269,65 @@ def coalesce(
         If not passed, will allocate memory from the default memory pool.
     """
 
-fill_null = coalesce
-"""Replace each null element in values with a corresponding
-element from fill_value.
+@overload
+def fill_null(
+    values: lib.Array | lib.Scalar, fill_value: lib.ChunkedArray
+) -> lib.ChunkedArray[Any]: ...
+@overload
+def fill_null(values: lib.Scalar, fill_value: lib.Array) -> lib.Array[Any]: ...
+@overload
+def fill_null(values: _ScalarOrArrayT, fill_value: ScalarLike) -> _ScalarOrArrayT: ...
+def fill_null(*args, **kwargs):
+    """Replace each null element in values with a corresponding
+    element from fill_value.
 
-If fill_value is scalar-like, then every null element in values
-will be replaced with fill_value. If fill_value is array-like,
-then the i-th element in values will be replaced with the i-th
-element in fill_value.
+    If fill_value is scalar-like, then every null element in values
+    will be replaced with fill_value. If fill_value is array-like,
+    then the i-th element in values will be replaced with the i-th
+    element in fill_value.
 
-The fill_value's type must be the same as that of values, or it
-must be able to be implicitly casted to the array's type.
+    The fill_value's type must be the same as that of values, or it
+    must be able to be implicitly casted to the array's type.
 
-This is an alias for :func:`coalesce`.
+    This is an alias for :func:`coalesce`.
 
-Parameters
-----------
-values : Array, ChunkedArray, or Scalar-like object
-    Each null element is replaced with the corresponding value
-    from fill_value.
-fill_value : Array, ChunkedArray, or Scalar-like object
-    If not same type as values, will attempt to cast.
+    Parameters
+    ----------
+    values : Array, ChunkedArray, or Scalar-like object
+        Each null element is replaced with the corresponding value
+        from fill_value.
+    fill_value : Array, ChunkedArray, or Scalar-like object
+        If not same type as values, will attempt to cast.
 
-Returns
--------
-result : depends on inputs
-    Values with all null elements replaced
+    Returns
+    -------
+    result : depends on inputs
+        Values with all null elements replaced
 
-Examples
---------
->>> import pyarrow as pa
->>> arr = pa.array([1, 2, None, 3], type=pa.int8())
->>> fill_value = pa.scalar(5, type=pa.int8())
->>> arr.fill_null(fill_value)
-<pyarrow.lib.Int8Array object at ...>
-[
-    1,
-    2,
-    5,
-    3
-]
->>> arr = pa.array([1, 2, None, 4, None])
->>> arr.fill_null(pa.array([10, 20, 30, 40, 50]))
-<pyarrow.lib.Int64Array object at ...>
-[
-    1,
-    2,
-    30,
-    4,
-    50
-]
-"""
+    Examples
+    --------
+    >>> import pyarrow as pa
+    >>> arr = pa.array([1, 2, None, 3], type=pa.int8())
+    >>> fill_value = pa.scalar(5, type=pa.int8())
+    >>> arr.fill_null(fill_value)
+    <pyarrow.lib.Int8Array object at ...>
+    [
+        1,
+        2,
+        5,
+        3
+    ]
+    >>> arr = pa.array([1, 2, None, 4, None])
+    >>> arr.fill_null(pa.array([10, 20, 30, 40, 50]))
+    <pyarrow.lib.Int64Array object at ...>
+    [
+        1,
+        2,
+        30,
+        4,
+        50
+    ]
+    """
 
 def if_else(
     cond: ArrayLike | ScalarLike,

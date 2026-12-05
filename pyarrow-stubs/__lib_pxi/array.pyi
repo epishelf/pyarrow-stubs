@@ -61,6 +61,16 @@ from .types import (
 
 @overload
 def array(
+    values: np.ndarray,
+    type: None = None,
+    mask: Mask | None = None,
+    size: int | None = None,
+    from_pandas: bool | None = None,
+    safe: bool = True,
+    memory_pool: MemoryPool | None = None,
+) -> Array[Any]: ...
+@overload
+def array(
     values: NullableCollection[bool],
     type: None = None,
     mask: Mask | None = None,
